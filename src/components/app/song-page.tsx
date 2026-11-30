@@ -12,11 +12,10 @@ import { ContextMark } from '@/components/app/context-mark'
 import { EmptyState } from '@/components/app/empty-state'
 import { useWorkspaceSelectDialog } from '@/components/app/workspace-select'
 import { InlineEdit } from '@/components/app/inline-edit'
-import { PerformerLine } from '@/components/app/performer-line'
-import { Crumb, PageHeader, SectionTitle } from '@/components/app/page-header'
+import { Crumb, HeaderButton, PageHeader } from '@/components/app/page-header'
 import { DetailSkeleton } from '@/components/app/route-states'
 import { Skeleton } from '@/components/ui/skeleton'
-import { songCrumbs } from '@/components/app/song-crumbs'
+import { listCrumb } from '@/components/app/song-crumbs'
 import { Button, ButtonLink } from '@/components/ui/button'
 import { useNotation } from '@/lib/use-notation'
 import { VersionMenu } from '@/components/version/version-menu'
@@ -129,12 +128,7 @@ function SongView({
   return (
     <div>
       <PageHeader
-        breadcrumbs={songCrumbs({
-          workspace,
-          songId,
-          title: song.title,
-          linked: false,
-        })}
+        breadcrumbs={listCrumb(workspace)}
         title={
           <span className="inline-flex min-w-0 items-center gap-3">
             {workspace ? (
@@ -156,13 +150,9 @@ function SongView({
             onSave={(subTitle) => save({ subTitle })}
           />
         }
-      />
-      <SectionTitle
-        action={
+        actions={
           canAdd ? (
-            <Button
-              size="sm"
-              variant="outline"
+            <HeaderButton
               isDisabled={addingVersion}
               onPress={() => {
                 if (workspace) fileVersion(workspace.key)
@@ -170,13 +160,11 @@ function SongView({
               }}
             >
               <PlusIcon />
-              {m.addVersion()}
-            </Button>
+              {m.version()}
+            </HeaderButton>
           ) : null
         }
-      >
-        {m.versions()}
-      </SectionTitle>
+      />
       {versions.length === 0 ? (
         <EmptyState icon={FileMusicIcon} title={m.noVersions()} />
       ) : (
@@ -223,7 +211,6 @@ function VersionCard({
   workspace?: Workspace
 }) {
   const tuning = tuningLabel(version.tuning)
-  const sections = version.timeline.length
 
   return (
     <CollectionCard
@@ -236,7 +223,20 @@ function VersionCard({
           : { versionId: version._id },
       }}
       title={version.name}
-      trailing={showHome ? <ContextMark {...version} /> : null}
+      leading={showHome ? <ContextMark {...version} /> : null}
+      trailing={
+        <VersionMenu
+          version={version}
+          songTitle={songTitle}
+          isOnlyVersion={isOnlyVersion}
+          includeEdit
+          trigger={
+            <Button variant="ghost" size="icon" aria-label={m.more()}>
+              <EllipsisIcon />
+            </Button>
+          }
+        />
+      }
       footer={
         <div className="flex flex-wrap gap-1.5">
           <Chip label={m.timeSignature()}>{version.timeSignature}</Chip>
@@ -257,45 +257,23 @@ function VersionCard({
         </div>
       }
       actions={
-        <>
-          <ButtonLink
-            {...{
-              to: workspace
-                ? '/$workspace/versions/$versionId/play'
-                : '/versions/$versionId/play',
-              params: workspace
-                ? { workspace: workspace.key, versionId: version._id }
-                : { versionId: version._id },
-            }}
-          >
-            <PlayIcon className="fill-current" />
-            {m.play()}
-          </ButtonLink>
-          <VersionMenu
-            version={version}
-            songTitle={songTitle}
-            isOnlyVersion={isOnlyVersion}
-            includeEdit
-            trigger={
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={m.more()}
-                className="ml-auto"
-              >
-                <EllipsisIcon />
-              </Button>
-            }
-          />
-        </>
+        <ButtonLink
+          size="icon"
+          aria-label={m.play()}
+          {...{
+            to: workspace
+              ? '/$workspace/versions/$versionId/play'
+              : '/versions/$versionId/play',
+            params: workspace
+              ? { workspace: workspace.key, versionId: version._id }
+              : { versionId: version._id },
+          }}
+        >
+          <PlayIcon className="fill-current" />
+        </ButtonLink>
       }
     >
-      <PerformerLine artists={[version.artist]} className="block truncate" />
-      <p>
-        {sections === 0
-          ? m.noSectionsYet()
-          : m.sectionCount({ count: String(sections) })}
-      </p>
+      <span className="block truncate">{version.artist?.trim() ?? ''}</span>
     </CollectionCard>
   )
 }

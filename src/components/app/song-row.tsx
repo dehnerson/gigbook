@@ -3,7 +3,6 @@ import { ChevronRightIcon } from 'lucide-react'
 import type * as React from 'react'
 import { m } from '@/paraglide/messages'
 import { Chip, Monogram } from './chip'
-import { PerformerLine, performerNames } from './performer-line'
 import type { Workspace } from '@/lib/workspace'
 
 export type SongSummary = {
@@ -12,6 +11,17 @@ export type SongSummary = {
   subTitle?: string
   bandId?: string
   bandName?: string
+}
+
+function performerNames(artists: Array<string | undefined>) {
+  return [
+    ...new Set(
+      artists.flatMap((artist) => {
+        const name = artist?.trim()
+        return name ? [name] : []
+      }),
+    ),
+  ]
 }
 
 export function SongRow({
@@ -28,7 +38,7 @@ export function SongRow({
   workspace: Workspace | undefined
 }) {
   const subtitle = song.subTitle?.trim()
-  const credited = performerNames(performers ?? []).length > 0
+
   return (
     <li className="group relative flex items-center gap-4 rounded-xl px-3 py-2.5 transition-colors hover:bg-card">
       <Monogram text={song.title} />
@@ -46,11 +56,11 @@ export function SongRow({
             {song.title}
           </Link>
         </div>
-        {subtitle || credited ? (
+        {subtitle || performers ? (
           <p className="truncate text-sm text-muted-foreground">
             {subtitle}
-            {subtitle && credited ? ' · ' : null}
-            <PerformerLine artists={performers ?? []} />
+            {subtitle && performers ? ' · ' : null}
+            <span>{performerNames(performers ?? []).join(', ')}</span>
           </p>
         ) : null}
       </div>

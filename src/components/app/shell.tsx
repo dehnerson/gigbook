@@ -101,7 +101,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <header className="sticky top-0 z-9000 flex shrink-0 items-center justify-between border-b bg-background/80 px-4 py-3 backdrop-blur-lg lg:hidden">
+      <header className="sticky top-0 z-9000 flex shrink-0 items-center justify-between border-b bg-background/80 px-4 py-2.5 backdrop-blur-lg lg:hidden">
         <Logo />
         <div className="flex items-center gap-2">
           <WorkspaceSwitcher compact />
@@ -110,7 +110,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="stage-glow flex flex-1 flex-col lg:pl-64">
-        <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-8 lg:pt-10 lg:pb-16">
+        <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pt-4 pb-28 sm:px-8 lg:pt-10 lg:pb-16">
           {children}
         </main>
       </div>

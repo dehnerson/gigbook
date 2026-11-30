@@ -63,6 +63,7 @@
   "similarSongs": "Already in this library",
   "duplicateSong": "You already have “{title}”",
   "duplicateSongHint": "Open it, or add a new version to it.",
+  "version": "Version",
   "addVersion": "Add version",
   "importDuplicateHint": "Add this import as a new version of it, or change the title to keep it separate.",
   "addAsVersion": "Add as new version",
@@ -126,7 +127,7 @@
       }
     }
   ],
-  "duplicate": "Duplicate version",
+  "duplicate": "Duplicate",
   "duplicated": "Version duplicated",
   "copyOf": "{name} (copy)",
   "deleteSong": "Delete song",
@@ -239,7 +240,6 @@
   "versionDetailsHint": "Key, tempo and tuning apply to every section.",
   "artist": "Artist",
   "artistPlaceholder": "Optional",
-  "performedByArtist": "Performed by {artist}",
   "addSection": "Add section",
   "sectionName": "Section name",
   "newSection": "New section",

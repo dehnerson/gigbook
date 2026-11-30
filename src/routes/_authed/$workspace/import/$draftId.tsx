@@ -197,14 +197,7 @@ function Review({ draftId }: { draftId: Id<'importDrafts'> }) {
   return (
     <div>
       <PageHeader
-        breadcrumbs={[
-          <Crumb key="import" {...linkOptions}>
-            {m.importLabel()}
-          </Crumb>,
-          <span key="review" className="text-foreground">
-            {m.review()}
-          </span>,
-        ]}
+        breadcrumbs={<Crumb {...linkOptions}>{m.importLabel()}</Crumb>}
         title={
           <span className="inline-flex items-center gap-3">
             <ContextMark

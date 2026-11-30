@@ -12,13 +12,12 @@ import { api } from '../../../convex/_generated/api'
 import type { Id } from '../../../convex/_generated/dataModel'
 import { ContextMark } from '@/components/app/context-mark'
 import {
-  Crumb,
   HeaderButton,
   HeaderButtonLink,
   PageHeader,
 } from '@/components/app/page-header'
 import { SheetSkeleton } from '@/components/app/route-states'
-import { songCrumbs } from '@/components/app/song-crumbs'
+import { listCrumb, songCrumbs } from '@/components/app/song-crumbs'
 import {
   ControlBar,
   KeyControls,
@@ -32,7 +31,7 @@ import {
   SectionNav,
   SongSheet,
   useSectionCursor,
-  versionHeading,
+  versionPageHeading,
 } from '@/components/sheet/song-sheet'
 import type { SheetEntry, SheetSettings } from '@/components/sheet/types'
 import {
@@ -64,18 +63,10 @@ export function ReadPage({
 }
 
 function SheetFrame({ workspace }: { workspace?: Workspace }) {
-  const songLinkOptions = {
-    to: workspace ? '/$workspace/songs' : '/songs',
-    params: workspace ? { workspace: workspace.key } : {},
-  }
   return (
     <div>
       <PageHeader
-        breadcrumbs={[
-          <Crumb key="songs" {...songLinkOptions}>
-            {workspace ? m.songs() : m.allSongs()}
-          </Crumb>,
-        ]}
+        breadcrumbs={listCrumb(workspace)}
         title={<Skeleton className="h-9 w-64" />}
       />
       <SheetSkeleton />
@@ -135,20 +126,14 @@ function ReadView({
   }
 
   return (
-    <div>
+    <>
       <PageHeader
-        breadcrumbs={[
-          ...songCrumbs({
-            workspace,
-            songId: song._id,
-            title: song.title,
-          }),
-          <span key="version" className="truncate text-foreground">
-            {version.name}
-          </span>,
-        ]}
-        {...versionHeading({
-          song,
+        breadcrumbs={songCrumbs({
+          workspace,
+          songId: song._id,
+          title: song.title,
+        })}
+        {...versionPageHeading({
           version,
           mark: <ContextMark bandId={ownerBandId} name={ownerName} />,
         })}
@@ -165,7 +150,7 @@ function ReadView({
               }}
             >
               <PlayIcon className="fill-current" />
-              {m.play()}
+              <span className="hidden sm:inline">{m.play()}</span>
             </HeaderButtonLink>
             {canEdit ? (
               <HeaderButtonLink
@@ -203,7 +188,7 @@ function ReadView({
       />
 
       <div className="space-y-6">
-        <div className="sticky top-15.25 z-9000 -mx-4 space-y-3 border-b bg-background/85 px-4 py-3 backdrop-blur-lg sm:-mx-8 sm:px-8 lg:top-0">
+        <div className="sticky top-14.25 z-9000 -mx-4 space-y-3 border-b px-4 py-3 sm:-mx-8 sm:px-8 lg:top-0">
           <ControlBar>
             <KeyControls
               capo={capo}
@@ -233,11 +218,21 @@ function ReadView({
               </Button>
             ) : null}
             <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
-              <LayerToggles
-                layers={layers}
-                available={available}
-                onLayers={prefs.setLayers}
-              />
+              <div className="contents sm:hidden">
+                <LayerToggles
+                  iconOnly
+                  layers={layers}
+                  available={available}
+                  onLayers={prefs.setLayers}
+                />
+              </div>
+              <div className="hidden sm:contents">
+                <LayerToggles
+                  layers={layers}
+                  available={available}
+                  onLayers={prefs.setLayers}
+                />
+              </div>
               {passes.length > timeline.length ? (
                 <LayoutToggle
                   layout={prefs.layout}
@@ -245,12 +240,23 @@ function ReadView({
                 />
               ) : null}
               <TextSizeControl scale={prefs.scale} onScale={prefs.setScale} />
-              <PartsFilter
-                timeline={timeline}
-                parts={version.parts}
-                visiblePartIds={trackIds}
-                onVisiblePartIds={setTrackIds}
-              />
+              <div className="contents sm:hidden">
+                <PartsFilter
+                  iconOnly
+                  timeline={timeline}
+                  parts={version.parts}
+                  visiblePartIds={trackIds}
+                  onVisiblePartIds={setTrackIds}
+                />
+              </div>
+              <div className="hidden sm:contents">
+                <PartsFilter
+                  timeline={timeline}
+                  parts={version.parts}
+                  visiblePartIds={trackIds}
+                  onVisiblePartIds={setTrackIds}
+                />
+              </div>
             </div>
           </ControlBar>
           <SectionNav passes={passes} activeEntryId={active} onJump={move} />
@@ -270,6 +276,6 @@ function ReadView({
           className="pb-[60vh]"
         />
       </div>
-    </div>
+    </>
   )
 }

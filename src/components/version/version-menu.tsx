@@ -13,7 +13,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Id } from '../../../convex/_generated/dataModel'
 import { ContextMark } from '@/components/app/context-mark'
-import { DeleteVersionDialog } from '@/components/app/delete-version-dialog'
+import { DeleteVersionDialog } from '@/components/version/delete-version-dialog'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,

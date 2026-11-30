@@ -140,20 +140,16 @@ function SetlistView({ setlistId }: { setlistId: Id<'setlists'> }) {
   return (
     <div>
       <PageHeader
-        breadcrumbs={[
+        breadcrumbs={
           <Crumb
-            key="setlists"
             {...{
               to: '/$workspace/setlists',
               params: { workspace: current.key },
             }}
           >
             {m.setlists()}
-          </Crumb>,
-          <span key="name" className="truncate text-foreground">
-            {setlist.name}
-          </span>,
-        ]}
+          </Crumb>
+        }
         title={
           <span className="inline-flex min-w-0 items-center gap-3">
             <ContextMark bandId={setlist.bandId} name={bandName} />

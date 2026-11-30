@@ -33,17 +33,19 @@ function JamLobby() {
     <div>
       <PageHeader title={m.jam()} subtitle={m.jamHint()} />
       <div className="grid min-w-0 gap-5 md:grid-cols-2">
-        <section className="stage-glow relative flex min-w-0 flex-col gap-6 overflow-hidden rounded-3xl border bg-card p-7 sm:p-9">
-          <div className="grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/30">
-            <RadioIcon className="size-7" />
-          </div>
-          <div className="space-y-2">
-            <h2 className="text-2xl font-semibold tracking-tight">
-              {m.startJam()}
-            </h2>
-            <span className="inline-flex items-center gap-2 text-muted-foreground">
-              <HomeCaption />
-            </span>
+        <section className="stage-glow relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-3xl border bg-card p-5 sm:gap-6 sm:p-9">
+          <div className="flex items-center gap-3 sm:items-start">
+            <div className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/30 sm:size-14">
+              <RadioIcon className="size-5 sm:size-7" />
+            </div>
+            <div className="min-w-0 space-y-1 sm:space-y-2">
+              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+                {m.startJam()}
+              </h2>
+              <span className="inline-flex items-center gap-2 text-muted-foreground">
+                <HomeCaption />
+              </span>
+            </div>
           </div>
           <Button
             size="lg"
@@ -62,15 +64,19 @@ function JamLobby() {
           </Button>
         </section>
 
-        <section className="flex min-w-0 flex-col gap-6 rounded-3xl border bg-card p-7 sm:p-9">
-          <div className="grid size-14 place-items-center rounded-2xl bg-muted text-foreground ring-1 ring-border">
-            <LogInIcon className="size-7" />
-          </div>
-          <div className="space-y-2">
-            <h2 className="text-2xl font-semibold tracking-tight">
-              {m.joinJam()}
-            </h2>
-            <p className="text-muted-foreground">{m.joinJamHint()}</p>
+        <section className="flex min-w-0 flex-col gap-4 rounded-3xl border bg-card p-5 sm:gap-6 sm:p-9">
+          <div className="flex items-start gap-3">
+            <div className="grid size-10 shrink-0 place-items-center rounded-2xl bg-muted text-foreground ring-1 ring-border sm:size-14">
+              <LogInIcon className="size-5 sm:size-7" />
+            </div>
+            <div className="min-w-0 space-y-1 sm:space-y-2">
+              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+                {m.joinJam()}
+              </h2>
+              <p className="text-sm text-muted-foreground sm:text-base">
+                {m.joinJamHint()}
+              </p>
+            </div>
           </div>
           <form
             className="mt-auto flex flex-col gap-3 sm:flex-row"

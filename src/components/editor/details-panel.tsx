@@ -3,7 +3,7 @@ import { useState } from 'react'
 import {
   DeleteVersionDialog,
   versionDeleteCopy,
-} from '@/components/app/delete-version-dialog'
+} from '@/components/version/delete-version-dialog'
 import { Field } from '@/components/app/field'
 import { useDebounced } from '@/components/app/save'
 import { Stepper } from '@/components/app/stepper'

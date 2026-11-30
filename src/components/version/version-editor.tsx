@@ -1,11 +1,7 @@
 import { CheckIcon, EyeIcon, PencilIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import {
-  Crumb,
-  HeaderButtonLink,
-  PageHeader,
-} from '@/components/app/page-header'
+import { HeaderButtonLink, PageHeader } from '@/components/app/page-header'
 import { SaveIndicator, useSaver } from '@/components/app/save'
 import { Segmented } from '@/components/app/segmented'
 import { DetailsPanel } from '@/components/editor/details-panel'
@@ -16,7 +12,7 @@ import {
   EditorContext,
   useEditorMutations,
 } from '@/components/editor/use-editor'
-import { SongSheet, versionHeading } from '@/components/sheet/song-sheet'
+import { SongSheet, versionPageHeading } from '@/components/sheet/song-sheet'
 import type { ChordShapeOverride } from '@/components/sheet/types'
 import { chartChords } from '@/lib/music/chordpro'
 import { DEFAULT_LAYERS } from '@/lib/sheet-layers'
@@ -90,18 +86,12 @@ export function VersionEditor({
     <EditorContext.Provider value={{ mutations, save: saver.run }}>
       <div>
         <PageHeader
-          breadcrumbs={[
-            ...songCrumbs({
-              workspace,
-              songId: song._id,
-              title: song.title,
-            }),
-            <Crumb key="version" {...versionLinkOptions}>
-              {version.name}
-            </Crumb>,
-          ]}
-          {...versionHeading({
-            song,
+          breadcrumbs={songCrumbs({
+            workspace,
+            songId: song._id,
+            title: song.title,
+          })}
+          {...versionPageHeading({
             version,
             showStats: false,
             mark,

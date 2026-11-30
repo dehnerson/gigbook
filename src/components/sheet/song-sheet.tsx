@@ -113,7 +113,29 @@ export function VersionStats({
   )
 }
 
-export function versionHeading({
+export function versionPageHeading({
+  version,
+  showStats = true,
+  mark,
+}: {
+  version: SheetVersion
+  showStats?: boolean
+  mark?: ReactNode
+}) {
+  const artist = version.artist?.trim()
+  return {
+    title: (
+      <span className="inline-flex min-w-0 items-center gap-3">
+        {mark}
+        <span className="min-w-0">{version.name}</span>
+      </span>
+    ),
+    subtitle: artist || undefined,
+    meta: showStats ? <VersionStats version={version} /> : undefined,
+  }
+}
+
+function versionHeading({
   song,
   version,
   showStats = true,
@@ -142,7 +164,7 @@ export function versionHeading({
   }
 }
 
-export function SheetHeader({
+function SheetHeader({
   song,
   version,
   showStats = true,
@@ -157,7 +179,7 @@ export function SheetHeader({
 }) {
   return (
     <PageHeader
-      className={cn('mb-0', className)}
+      className={cn('mb-0 sm:mb-0', className)}
       {...versionHeading({ song, version, showStats, mark })}
     />
   )

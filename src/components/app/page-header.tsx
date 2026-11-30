@@ -70,15 +70,47 @@ export function HeaderActions({
 
 type HeaderSize = 'lg' | 'icon-lg'
 
+const headerGrow =
+  'sm:h-11 sm:gap-2 sm:rounded-xl sm:px-5 sm:text-base sm:has-data-[icon=inline-end]:pr-4 sm:has-data-[icon=inline-start]:pl-4'
+const headerIconGrow = 'sm:size-11 sm:rounded-xl'
+
 export function HeaderButton({
   size = 'lg',
+  className,
   ...props
 }: Omit<React.ComponentProps<typeof Button>, 'size'> & { size?: HeaderSize }) {
-  return <Button size={size} {...props} />
+  return (
+    <Button
+      size={size === 'icon-lg' ? 'icon' : 'default'}
+      className={cn(size === 'lg' ? headerGrow : headerIconGrow, className)}
+      {...props}
+    />
+  )
 }
 
-function HeaderButtonLinkImpl(props: React.ComponentProps<typeof ButtonLink>) {
-  return <ButtonLink {...props} size={props.size ?? 'lg'} />
+function HeaderButtonLinkImpl({
+  size,
+  className,
+  ...props
+}: React.ComponentProps<typeof ButtonLink>) {
+  const headerSize = size ?? 'lg'
+  return (
+    <ButtonLink
+      {...props}
+      size={
+        headerSize === 'icon-lg'
+          ? 'icon'
+          : headerSize === 'lg'
+            ? 'default'
+            : headerSize
+      }
+      className={cn(
+        headerSize === 'lg' && headerGrow,
+        headerSize === 'icon-lg' && headerIconGrow,
+        className,
+      )}
+    />
+  )
 }
 
 export const HeaderButtonLink = HeaderButtonLinkImpl as typeof ButtonLink
@@ -86,44 +118,31 @@ export const HeaderButtonLink = HeaderButtonLinkImpl as typeof ButtonLink
 export function PageHeader({
   title,
   subtitle,
-  meta,
-  eyebrow,
   breadcrumbs,
   actions,
   className,
 }: {
   title: React.ReactNode
   subtitle?: React.ReactNode
-  meta?: React.ReactNode
-  eyebrow?: React.ReactNode
   breadcrumbs?: React.ReactNode
   actions?: React.ReactNode
   className?: string
 }) {
   return (
-    <header className={cn('mb-8 min-w-0 space-y-3', className)}>
+    <header
+      className={cn('mb-6 min-w-0 space-y-2 sm:mb-8 sm:space-y-3', className)}
+    >
       <Breadcrumbs>{breadcrumbs}</Breadcrumbs>
-      <div
-        className={cn(
-          'flex min-w-0 flex-wrap justify-between gap-4',
-          meta ? 'items-start' : 'items-center',
-        )}
-      >
+      <div className="flex min-w-0 flex-wrap justify-between gap-4 items-center">
         <div className="min-w-0">
           <div className="space-y-1">
-            {eyebrow ? (
-              <div className="text-xs font-semibold tracking-widest text-primary uppercase">
-                {eyebrow}
-              </div>
-            ) : null}
-            <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+            <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-4xl">
               {title}
             </h1>
             {subtitle ? (
               <div className="text-base text-muted-foreground">{subtitle}</div>
             ) : null}
           </div>
-          {meta ? <div className="mt-2">{meta}</div> : null}
         </div>
         {actions ? <HeaderActions>{actions}</HeaderActions> : null}
       </div>

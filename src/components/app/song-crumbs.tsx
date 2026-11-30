@@ -3,18 +3,40 @@ import { Crumb } from '@/components/app/page-header'
 import type { Workspace } from '@/lib/workspace'
 import { m } from '@/paraglide/messages'
 
+export function listCrumb(workspace?: Workspace) {
+  return workspace ? (
+    <Crumb
+      key="songs"
+      {...{
+        to: '/$workspace/songs',
+        params: { workspace: workspace.key },
+      }}
+    >
+      {m.songs()}
+    </Crumb>
+  ) : (
+    <Crumb
+      key="library"
+      {...{
+        to: '/',
+      }}
+    >
+      {m.allSongs()}
+    </Crumb>
+  )
+}
+
 export function songCrumbs({
   workspace,
   songId,
   title,
-  linked = true,
 }: {
   workspace?: Workspace
   songId: string
   title: string
-  linked?: boolean
 }): Array<ReactNode> {
-  const song = linked ? (
+  return [
+    listCrumb(workspace),
     <Crumb
       key="song"
       {...{
@@ -23,33 +45,6 @@ export function songCrumbs({
       }}
     >
       {title}
-    </Crumb>
-  ) : (
-    <span key="song" className="truncate text-foreground">
-      {title}
-    </span>
-  )
-  return [
-    workspace ? (
-      <Crumb
-        key="songs"
-        {...{
-          to: '/$workspace/songs',
-          params: { workspace: workspace.key },
-        }}
-      >
-        {m.songs()}
-      </Crumb>
-    ) : (
-      <Crumb
-        key="library"
-        {...{
-          to: '/',
-        }}
-      >
-        {m.allSongs()}
-      </Crumb>
-    ),
-    song,
+    </Crumb>,
   ]
 }

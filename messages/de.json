@@ -63,6 +63,7 @@
   "similarSongs": "Schon in dieser Bibliothek",
   "duplicateSong": "Du hast „{title}“ schon",
   "duplicateSongHint": "Öffne den Song oder füge ihm eine neue Version hinzu.",
+  "version": "Version",
   "addVersion": "Version hinzufügen",
   "importDuplicateHint": "Füge diesen Import als neue Version hinzu oder ändere Titel, um ihn getrennt zu speichern.",
   "addAsVersion": "Als neue Version hinzufügen",
@@ -126,7 +127,7 @@
       }
     }
   ],
-  "duplicate": "Version duplizieren",
+  "duplicate": "Duplizieren",
   "duplicated": "Version dupliziert",
   "copyOf": "{name} (Kopie)",
   "deleteSong": "Song löschen",
@@ -239,7 +240,6 @@
   "versionDetailsHint": "Tonart, Tempo und Stimmung gelten für alle Abschnitte.",
   "artist": "Interpret",
   "artistPlaceholder": "Optional",
-  "performedByArtist": "Gespielt von {artist}",
   "addSection": "Abschnitt hinzufügen",
   "sectionName": "Name des Abschnitts",
   "newSection": "Neuer Abschnitt",
