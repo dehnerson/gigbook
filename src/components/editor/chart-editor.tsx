@@ -1,5 +1,5 @@
 import { cn } from 'cn'
-import { LightbulbIcon, PlusIcon, Undo2Icon } from 'lucide-react'
+import { PlusIcon, Undo2Icon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useDebounced } from '@/components/app/save'
@@ -185,10 +185,6 @@ export function ChartEditor({
           onBlur={() => saveBody.flush()}
           className={textareaClass}
         />
-        <p className="flex items-start gap-2 text-xs text-muted-foreground">
-          <LightbulbIcon className="mt-0.5 size-3.5 shrink-0 text-primary" />
-          {m.lyricsHint()}
-        </p>
         <label className="block space-y-1.5">
           <span className="text-sm font-medium">{m.strumming()}</span>
           <Input
@@ -200,9 +196,6 @@ export function ChartEditor({
               saveStrum.call(event.target.value)
             }}
           />
-          <span className="block text-xs text-muted-foreground">
-            {m.strummingHint()}
-          </span>
         </label>
       </div>
       <div

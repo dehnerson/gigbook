@@ -1,13 +1,17 @@
+import { cn } from 'cn'
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  ChevronDownIcon,
   EllipsisIcon,
+  GripVerticalIcon,
   GuitarIcon,
   RepeatIcon,
   Trash2Icon,
   UnlinkIcon,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import type { HTMLAttributes, ReactNode } from 'react'
 import { ConfirmDialog } from '@/components/app/confirm-dialog'
 import { useDebounced } from '@/components/app/save'
 import { Stepper } from '@/components/app/stepper'
@@ -21,6 +25,8 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
+import { displayChord } from '@/lib/music/chords'
+import { chartChords } from '@/lib/music/chordpro'
 import type { Notation } from '@/lib/music/pitch'
 import type { VersionShape } from '@/lib/music/shapes'
 import { allParts, GUITAR_PART_ID, partTuning } from '@/lib/parts'
@@ -206,6 +212,85 @@ function AddLine({
   )
 }
 
+function Disclosure({
+  label,
+  detail,
+  defaultOpen,
+  children,
+}: {
+  label: string
+  detail?: string
+  defaultOpen: boolean
+  children: ReactNode
+}) {
+  const [open, setOpen] = useState(defaultOpen)
+  return (
+    <div className="rounded-xl border">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="flex w-full items-center gap-2 px-3 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+      >
+        <span className="text-sm font-medium">{label}</span>
+        {detail ? (
+          <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+            {detail}
+          </span>
+        ) : (
+          <span className="flex-1" />
+        )}
+        <ChevronDownIcon
+          className={cn(
+            'size-4 shrink-0 text-muted-foreground transition-transform',
+            open && 'rotate-180',
+          )}
+        />
+      </button>
+      {open ? (
+        <div className="space-y-4 border-t px-3 py-3">{children}</div>
+      ) : null}
+    </div>
+  )
+}
+
+function sectionPreview(
+  entry: EditorEntry,
+  version: EditorVersion,
+  notation: Notation,
+) {
+  const symbols = entry.section.chartBody
+    ? chartChords(entry.section.chartBody)
+    : []
+  if (symbols.length > 0) {
+    const shown = symbols
+      .slice(0, 6)
+      .map((symbol) => displayChord(symbol, 0, 0, notation))
+    const text = shown.join(' ')
+    return {
+      text: symbols.length > 6 ? `${text}…` : text,
+      chords: true,
+    }
+  }
+  if (entry.lines.length === 0) return { text: '', chords: false }
+  if (entry.lines.length === 1) {
+    const line = entry.lines[0]
+    const part = allParts(version.parts).find((item) => item.id === line.partId)
+    return { text: part ? partName(part) : line.partId, chords: false }
+  }
+  return {
+    text: m.partCount({ count: String(entry.lines.length) }),
+    chords: false,
+  }
+}
+
+function tabDetail(entry: EditorEntry, version: EditorVersion) {
+  if (entry.lines.length !== 1) return undefined
+  const line = entry.lines[0]
+  const part = allParts(version.parts).find((item) => item.id === line.partId)
+  return part ? partName(part) : line.partId
+}
+
 export function SectionPanel({
   entry,
   timeline,
@@ -213,7 +298,12 @@ export function SectionPanel({
   palette,
   notation,
   shapes,
+  open,
+  index,
+  count,
   onSelect,
+  onMove,
+  dragHandleProps,
 }: {
   entry: EditorEntry
   timeline: Array<EditorEntry>
@@ -221,15 +311,25 @@ export function SectionPanel({
   palette: Array<string>
   notation: Notation
   shapes: Array<VersionShape>
-  onSelect: (id: string) => void
+  open: boolean
+  index: number
+  count: number
+  onSelect: (id: string | null) => void
+  onMove: (direction: -1 | 1) => void
+  dragHandleProps: HTMLAttributes<HTMLSpanElement>
 }) {
   const { mutations, save } = useEditor()
   const [name, setName] = useState(entry.section.name)
   const [notes, setNotes] = useState(entry.section.notes ?? '')
   const [confirm, setConfirm] = useState(false)
   const uses = timeline.filter((item) => item.sectionId === entry.sectionId)
-  const index = timeline.findIndex((item) => item.entryId === entry.entryId)
-  const ids = timeline.map((item) => item.entryId)
+  const preview = sectionPreview(entry, version, notation)
+
+  useEffect(() => {
+    if (open) return
+    setName(entry.section.name)
+    setNotes(entry.section.notes ?? '')
+  }, [open, entry.section.name, entry.section.notes])
 
   const saveName = useDebounced((value: string) => {
     if (value.trim())
@@ -246,177 +346,251 @@ export function SectionPanel({
     )
   })
 
-  const move = (direction: -1 | 1) => {
-    const target = index + direction
-    if (target < 0 || target >= ids.length) return
-    const next = [...ids]
-    next.splice(index, 1)
-    next.splice(target, 0, entry.entryId)
-    void save(() =>
-      mutations.reorderTimeline({ versionId: version._id, entryIds: next }),
-    )
-  }
-
-  const removeEntry = () => {
+  const dropEntry = () => {
+    const ids = timeline.map((item) => item.entryId)
+    const at = ids.indexOf(entry.entryId)
     const neighbours = ids.filter((id) => id !== entry.entryId)
-    onSelect(neighbours.at(Math.min(index, neighbours.length - 1)) ?? 'details')
+    onSelect(neighbours.at(Math.min(at, neighbours.length - 1)) ?? null)
     return mutations.removeEntry({
       versionId: version._id,
       entryId: entry.entryId,
     })
   }
 
+  const repeated = uses.length > 1
+
   return (
-    <div className="space-y-5">
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="text-xs font-semibold tracking-widest text-primary uppercase">
-            {m.sectionNumber({ number: String(index + 1) })}
-          </div>
-          <input
-            value={name}
-            aria-label={m.sectionName()}
-            onChange={(event) => {
-              setName(event.target.value)
-              saveName.call(event.target.value)
-            }}
-            className="w-full rounded-lg bg-transparent text-2xl font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-          />
-        </div>
-        <Stepper
-          label={m.repeatCount()}
-          value={entry.repeat ?? 1}
-          min={1}
-          max={16}
-          format={(value) => `×${value}`}
-          onChange={(repeat) =>
-            void save(() =>
-              mutations.setRepeat({
-                versionId: version._id,
-                entryId: entry.entryId,
-                repeat,
-              }),
-            )
-          }
-        />
-        <Button
-          variant="outline"
-          onPress={() =>
-            void save(() =>
-              mutations.repeatSection({
-                versionId: version._id,
-                sectionId: entry.section._id,
-              }),
-            )
-          }
+    <div
+      id={`section-${entry.entryId}`}
+      className={cn('rounded-2xl border bg-card', open && 'border-primary/40')}
+    >
+      <div
+        className={cn(
+          'flex items-center gap-1 px-1.5 py-1.5',
+          open && 'flex-wrap',
+        )}
+      >
+        <span
+          {...dragHandleProps}
+          className="grid size-8 shrink-0 cursor-grab place-items-center text-muted-foreground/50 hover:text-muted-foreground"
         >
-          <RepeatIcon />
-          <span className="hidden sm:inline">{m.repeat()}</span>
-        </Button>
-        <DropdownMenuTrigger>
-          <Button variant="outline" size="icon" aria-label={m.more()}>
-            <EllipsisIcon />
-          </Button>
-          <DropdownMenu placement="bottom end" className="w-56">
-            <DropdownMenuItem
-              textValue={m.moveUp()}
-              isDisabled={index <= 0}
-              onAction={() => move(-1)}
-            >
-              <ArrowUpIcon />
-              {m.moveUp()}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              textValue={m.moveDown()}
-              isDisabled={index >= ids.length - 1}
-              onAction={() => move(1)}
-            >
-              <ArrowDownIcon />
-              {m.moveDown()}
-            </DropdownMenuItem>
-            {uses.length > 1 ? (
-              <DropdownMenuItem
-                textValue={m.detach()}
-                onAction={() =>
-                  void save(() =>
-                    mutations.detachEntry({
-                      versionId: version._id,
-                      entryId: entry.entryId,
-                    }),
-                  )
-                }
-              >
-                <UnlinkIcon />
-                {m.detach()}
-              </DropdownMenuItem>
+          <GripVerticalIcon className="size-4" />
+        </span>
+        {open ? (
+          <>
+            <span className="w-5 shrink-0 text-right font-mono text-xs text-muted-foreground">
+              {index + 1}
+            </span>
+            <input
+              value={name}
+              aria-label={m.sectionName()}
+              onChange={(event) => {
+                setName(event.target.value)
+                saveName.call(event.target.value)
+              }}
+              className="h-9 min-w-32 flex-1 rounded-lg bg-transparent px-1 text-lg font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            />
+            {repeated ? (
+              <RepeatIcon
+                className="size-3.5 shrink-0 text-primary"
+                aria-label={m.repeatedSection()}
+              />
             ) : null}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              textValue={m.removeSection()}
-              variant="destructive"
-              onAction={() => setConfirm(true)}
+            <Stepper
+              label={m.repeatCount()}
+              value={entry.repeat ?? 1}
+              min={1}
+              max={16}
+              format={(value) => `×${value}`}
+              onChange={(repeat) =>
+                void save(() =>
+                  mutations.setRepeat({
+                    versionId: version._id,
+                    entryId: entry.entryId,
+                    repeat,
+                  }),
+                )
+              }
+              className="ml-auto shrink-0"
+            />
+            <DropdownMenuTrigger>
+              <Button variant="ghost" size="icon-sm" aria-label={m.more()}>
+                <EllipsisIcon />
+              </Button>
+              <DropdownMenu placement="bottom end" className="w-56">
+                <DropdownMenuItem
+                  textValue={m.moveUp()}
+                  isDisabled={index <= 0}
+                  onAction={() => onMove(-1)}
+                >
+                  <ArrowUpIcon />
+                  {m.moveUp()}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  textValue={m.moveDown()}
+                  isDisabled={index >= count - 1}
+                  onAction={() => onMove(1)}
+                >
+                  <ArrowDownIcon />
+                  {m.moveDown()}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  textValue={m.repeat()}
+                  onAction={() =>
+                    void save(() =>
+                      mutations.repeatSection({
+                        versionId: version._id,
+                        sectionId: entry.section._id,
+                      }),
+                    )
+                  }
+                >
+                  <RepeatIcon />
+                  {m.repeat()}
+                </DropdownMenuItem>
+                {repeated ? (
+                  <DropdownMenuItem
+                    textValue={m.detach()}
+                    onAction={() =>
+                      void save(() =>
+                        mutations.detachEntry({
+                          versionId: version._id,
+                          entryId: entry.entryId,
+                        }),
+                      )
+                    }
+                  >
+                    <UnlinkIcon />
+                    {m.detach()}
+                  </DropdownMenuItem>
+                ) : null}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  textValue={m.removeSection()}
+                  variant="destructive"
+                  onAction={() => setConfirm(true)}
+                >
+                  <Trash2Icon />
+                  {m.removeSection()}
+                </DropdownMenuItem>
+              </DropdownMenu>
+            </DropdownMenuTrigger>
+            <button
+              type="button"
+              aria-expanded
+              aria-label={entry.section.name}
+              onClick={() => onSelect(null)}
+              className="grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
             >
-              <Trash2Icon />
-              {m.removeSection()}
-            </DropdownMenuItem>
-          </DropdownMenu>
-        </DropdownMenuTrigger>
+              <ChevronDownIcon className="size-4 rotate-180" />
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            aria-expanded={false}
+            onClick={() => onSelect(entry.entryId)}
+            className="flex min-w-0 flex-1 items-center gap-3 rounded-lg py-1.5 pr-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          >
+            <span className="w-5 shrink-0 text-right font-mono text-xs text-muted-foreground">
+              {index + 1}
+            </span>
+            <span
+              className={cn(
+                'truncate font-medium',
+                preview.text ? 'max-w-[50%] shrink-0' : 'min-w-0 flex-1',
+              )}
+            >
+              {entry.section.name}
+            </span>
+            {preview.text ? (
+              <span
+                className={cn(
+                  'min-w-0 flex-1 truncate text-xs text-muted-foreground',
+                  preview.chords && 'font-mono',
+                )}
+              >
+                {preview.text}
+              </span>
+            ) : null}
+            {entry.repeat && entry.repeat > 1 ? (
+              <span className="shrink-0 font-mono text-xs font-semibold text-primary">
+                ×{entry.repeat}
+              </span>
+            ) : null}
+            {repeated ? (
+              <RepeatIcon
+                className="size-3.5 shrink-0 text-primary"
+                aria-label={m.repeatedSection()}
+              />
+            ) : null}
+            <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
+          </button>
+        )}
       </div>
 
-      {uses.length > 1 ? (
-        <div className="flex items-start gap-3 rounded-xl border border-primary/25 bg-primary/8 px-4 py-3 text-sm">
-          <RepeatIcon className="mt-0.5 size-4 shrink-0 text-primary" />
-          <span>{m.repeatedHint({ count: String(uses.length) })}</span>
+      {open ? (
+        <div className="space-y-4 border-t px-4 py-4">
+          {repeated ? (
+            <div className="flex items-start gap-3 rounded-xl border border-primary/25 bg-primary/8 px-4 py-3 text-sm">
+              <RepeatIcon className="mt-0.5 size-4 shrink-0 text-primary" />
+              <span>{m.repeatedHint({ count: String(uses.length) })}</span>
+            </div>
+          ) : null}
+          <ChartEditor
+            key={entry.section._id}
+            sectionId={entry.section._id}
+            chartBody={entry.section.chartBody}
+            strumming={entry.section.strumming}
+            palette={palette}
+            notation={notation}
+            timeSignature={version.timeSignature}
+          />
+          <Disclosure
+            label={m.performanceNotes()}
+            defaultOpen={Boolean(entry.section.notes?.trim())}
+          >
+            <textarea
+              value={notes}
+              rows={2}
+              placeholder={m.notesPlaceholder()}
+              onChange={(event) => {
+                setNotes(event.target.value)
+                saveNotes.call(event.target.value)
+              }}
+              className={`${textareaClass} font-sans`}
+            />
+          </Disclosure>
+          <Disclosure
+            label={
+              entry.lines.length > 1
+                ? m.partCount({ count: String(entry.lines.length) })
+                : m.tabPart()
+            }
+            detail={tabDetail(entry, version)}
+            defaultOpen={entry.lines.length > 0}
+          >
+            {entry.lines.map((line) => (
+              <LineCard
+                key={line._id}
+                line={line}
+                version={version}
+                notation={notation}
+                shapes={shapes}
+              />
+            ))}
+            <AddLine entry={entry} version={version} />
+          </Disclosure>
         </div>
       ) : null}
-
-      <label className="block space-y-1.5">
-        <span className="text-sm font-medium">{m.performanceNotes()}</span>
-        <textarea
-          value={notes}
-          rows={2}
-          placeholder={m.notesPlaceholder()}
-          onChange={(event) => {
-            setNotes(event.target.value)
-            saveNotes.call(event.target.value)
-          }}
-          className={`${textareaClass} font-sans`}
-        />
-      </label>
-
-      <div className="space-y-2">
-        <h3 className="text-sm font-medium">{m.lyricsAndChords()}</h3>
-        <ChartEditor
-          key={entry.section._id}
-          sectionId={entry.section._id}
-          chartBody={entry.section.chartBody}
-          strumming={entry.section.strumming}
-          palette={palette}
-          notation={notation}
-          timeSignature={version.timeSignature}
-        />
-      </div>
-
-      <div className="space-y-4">
-        {entry.lines.map((line) => (
-          <LineCard
-            key={line._id}
-            line={line}
-            version={version}
-            notation={notation}
-            shapes={shapes}
-          />
-        ))}
-        <AddLine entry={entry} version={version} />
-      </div>
 
       <ConfirmDialog
         isOpen={confirm}
         onOpenChange={setConfirm}
         title={m.removeSectionConfirm({ name: entry.section.name })}
-        description={uses.length > 1 ? m.removeRepeatHint() : undefined}
+        description={repeated ? m.removeRepeatHint() : undefined}
         confirmLabel={m.remove()}
-        onConfirm={removeEntry}
+        onConfirm={dropEntry}
       />
     </div>
   )

@@ -202,8 +202,6 @@ export function DetailsPanel({
   workspace?: Workspace
 }) {
   const { mutations, save } = useEditor()
-  const [name, setName] = useState(version.name)
-  const [artist, setArtist] = useState(version.artist ?? '')
   const [bpm, setBpm] = useState(version.bpm ? String(version.bpm) : '')
   const [tuningText, setTuningText] = useState(version.tuning.join(' '))
   const preset =
@@ -215,10 +213,6 @@ export function DetailsPanel({
 
   const patch = (values: Partial<Omit<EditorVersion, '_id' | 'songId'>>) =>
     void save(() => mutations.updateMeta({ versionId: version._id, ...values }))
-  const saveName = useDebounced((value: string) => {
-    if (value.trim()) patch({ name: value.trim() })
-  })
-  const saveArtist = useDebounced((value: string) => patch({ artist: value }))
   const saveBpm = useDebounced((value: string) => {
     const parsed = Number(value)
     if (parsed >= 20 && parsed <= 400) patch({ bpm: Math.round(parsed) })
@@ -235,32 +229,7 @@ export function DetailsPanel({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-semibold">{m.versionDetails()}</h2>
-        <p className="text-sm text-muted-foreground">
-          {m.versionDetailsHint()}
-        </p>
-      </div>
       <div className="grid gap-5 rounded-2xl border bg-card p-5 sm:grid-cols-2">
-        <Field label={m.versionName()} className="sm:col-span-2">
-          <Input
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value)
-              saveName.call(event.target.value)
-            }}
-          />
-        </Field>
-        <Field label={m.artist()} className="sm:col-span-2">
-          <Input
-            value={artist}
-            placeholder={m.artistPlaceholder()}
-            onChange={(event) => {
-              setArtist(event.target.value)
-              saveArtist.call(event.target.value)
-            }}
-          />
-        </Field>
         <Select
           label={m.concertKey()}
           value={version.concertKey}

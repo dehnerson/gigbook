@@ -68,6 +68,7 @@ function EditView({
           name={bundle.data.ownerName}
         />
       }
+      workspace={workspace}
     />
   )
 }

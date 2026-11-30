@@ -133,7 +133,7 @@ export function PageHeader({
       className={cn('mb-6 min-w-0 space-y-2 sm:mb-8 sm:space-y-3', className)}
     >
       <Breadcrumbs>{breadcrumbs}</Breadcrumbs>
-      <div className="flex min-w-0 flex-wrap justify-between gap-4 items-center">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           <div className="space-y-1">
             <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-4xl">

@@ -14,7 +14,7 @@ export function Segmented<T extends string>({
   onChange: (value: T) => void
   options: Array<{
     id: T
-    label: React.ReactNode
+    label?: React.ReactNode
     icon?: React.ComponentType<{ className?: string }>
   }>
   size?: 'sm' | 'default'
@@ -46,7 +46,7 @@ export function Segmented<T extends string>({
           )}
         >
           {option.icon ? <option.icon className="size-4" /> : null}
-          {option.label}
+          {option.label ?? null}
         </ToggleButton>
       ))}
     </ToggleButtonGroup>

@@ -20,7 +20,6 @@ export function useEditorMutations() {
     renamePart: useMutation(api.versions.renamePart),
     setPartTuning: useMutation(api.versions.setPartTuning),
     removePart: useMutation(api.versions.removePart),
-    removeVersion: useMutation(api.versions.remove),
   }
 }
 

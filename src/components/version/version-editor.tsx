@@ -1,20 +1,18 @@
 import { CheckIcon, EyeIcon, PencilIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import { InlineEdit } from '@/components/app/inline-edit'
 import { HeaderButtonLink, PageHeader } from '@/components/app/page-header'
 import { SaveIndicator, useSaver } from '@/components/app/save'
 import { Segmented } from '@/components/app/segmented'
-import { DetailsPanel } from '@/components/editor/details-panel'
-import { Outline } from '@/components/editor/outline'
-import { SectionPanel } from '@/components/editor/section-panel'
+import { Arrangement } from '@/components/editor/arrangement'
 import type { EditorEntry, EditorVersion } from '@/components/editor/types'
 import {
   EditorContext,
   useEditorMutations,
 } from '@/components/editor/use-editor'
-import { SongSheet, versionPageHeading } from '@/components/sheet/song-sheet'
+import { SongSheet } from '@/components/sheet/song-sheet'
 import type { ChordShapeOverride } from '@/components/sheet/types'
-import { chartChords } from '@/lib/music/chordpro'
 import { DEFAULT_LAYERS } from '@/lib/sheet-layers'
 import { songCrumbs } from '@/components/app/song-crumbs'
 import type { Workspace } from '@/lib/workspace'
@@ -49,8 +47,8 @@ export function VersionEditor({
 
   const mutations = useEditorMutations()
   const saver = useSaver()
-  const [selected, setSelected] = useState<string>(
-    timeline[0]?.entryId ?? 'details',
+  const [selected, setSelected] = useState<string | null>(
+    timeline[0]?.entryId ?? null,
   )
   const [pendingSection, setPendingSection] = useState<string | null>(null)
   const [view, setView] = useState<'edit' | 'preview'>('edit')
@@ -67,20 +65,17 @@ export function VersionEditor({
       return
     }
     if (
+      selected &&
       selected !== 'details' &&
       !timeline.some((entry) => entry.entryId === selected)
     )
-      setSelected(timeline[0]?.entryId ?? 'details')
+      setSelected(timeline[0]?.entryId ?? null)
   }, [timeline, selected, pendingSection])
 
-  const palette = [
-    ...new Set(
-      timeline.flatMap((entry) =>
-        entry.section.chartBody ? chartChords(entry.section.chartBody) : [],
-      ),
-    ),
-  ]
-  const entry = timeline.find((item) => item.entryId === selected)
+  const patch = (values: Partial<Omit<EditorVersion, '_id' | 'songId'>>) =>
+    void saver.run(() =>
+      mutations.updateMeta({ versionId: version._id, ...values }),
+    )
 
   return (
     <EditorContext.Provider value={{ mutations, save: saver.run }}>
@@ -91,28 +86,61 @@ export function VersionEditor({
             songId: song._id,
             title: song.title,
           })}
-          {...versionPageHeading({
-            version,
-            showStats: false,
-            mark,
-          })}
+          title={
+            <span className="inline-flex min-w-0 items-center gap-3">
+              {mark}
+              <InlineEdit
+                label={m.versionName()}
+                value={version.name}
+                onSave={(name) => patch({ name })}
+              />
+            </span>
+          }
+          subtitle={
+            <InlineEdit
+              label={m.artist()}
+              value={version.artist}
+              placeholder={m.artistPlaceholder()}
+              allowEmpty
+              onSave={(artist) => patch({ artist })}
+            />
+          }
           actions={
-            <>
-              <SaveIndicator state={saver.state} />
+            <div className="flex items-start gap-2">
               <Segmented
                 aria-label={m.view()}
                 value={view}
                 onChange={setView}
                 options={[
-                  { id: 'edit', label: m.edit(), icon: PencilIcon },
-                  { id: 'preview', label: m.preview(), icon: EyeIcon },
+                  {
+                    id: 'edit',
+                    label: <span className="hidden sm:inline">{m.edit()}</span>,
+                    icon: PencilIcon,
+                  },
+                  {
+                    id: 'preview',
+                    label: (
+                      <span className="hidden sm:inline">{m.preview()}</span>
+                    ),
+                    icon: EyeIcon,
+                  },
                 ]}
               />
-              <HeaderButtonLink {...versionLinkOptions}>
-                <CheckIcon />
-                {m.done()}
-              </HeaderButtonLink>
-            </>
+              <div className="flex flex-col">
+                <HeaderButtonLink {...versionLinkOptions}>
+                  <CheckIcon />
+                  {m.done()}
+                </HeaderButtonLink>
+                <div className="relative mt-1 h-4">
+                  <div className="absolute top-0 right-0">
+                    <SaveIndicator
+                      state={saver.state}
+                      className="whitespace-nowrap"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
           }
         />
 
@@ -136,55 +164,34 @@ export function VersionEditor({
             />
           </div>
         ) : (
-          <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-            <aside className="lg:sticky lg:top-6">
-              <Outline
-                timeline={timeline}
-                selected={selected}
-                onSelect={setSelected}
-                onReorder={(entryIds) =>
-                  void saver.run(() =>
-                    mutations.reorderTimeline({
-                      versionId: version._id,
-                      entryIds,
-                    }),
-                  )
-                }
-                onAdd={(name) =>
-                  void saver.run(async () => {
-                    const sectionId = await mutations.addSection({
-                      versionId: version._id,
-                      name,
-                    })
-                    setPendingSection(sectionId)
-                  })
-                }
-              />
-            </aside>
-            <section className="min-w-0">
-              {entry ? (
-                <SectionPanel
-                  key={entry.entryId}
-                  entry={entry}
-                  timeline={timeline}
-                  version={version}
-                  palette={palette}
-                  notation={notation}
-                  shapes={shapes}
-                  onSelect={setSelected}
-                />
-              ) : (
-                <DetailsPanel
-                  key={version._id}
-                  version={version}
-                  timeline={timeline}
-                  notation={notation}
-                  songTitle={song.title}
-                  isOnlyVersion={versionCount <= 1}
-                />
-              )}
-            </section>
-          </div>
+          <Arrangement
+            version={version}
+            songTitle={song.title}
+            isOnlyVersion={versionCount <= 1}
+            timeline={timeline}
+            shapes={shapes}
+            notation={notation}
+            selected={selected}
+            onSelect={setSelected}
+            workspace={workspace}
+            onReorder={(entryIds) =>
+              void saver.run(() =>
+                mutations.reorderTimeline({
+                  versionId: version._id,
+                  entryIds,
+                }),
+              )
+            }
+            onAdd={(name) =>
+              void saver.run(async () => {
+                const sectionId = await mutations.addSection({
+                  versionId: version._id,
+                  name,
+                })
+                setPendingSection(sectionId)
+              })
+            }
+          />
         )}
       </div>
     </EditorContext.Provider>
