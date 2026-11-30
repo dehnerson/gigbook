@@ -2,7 +2,7 @@
   "appName": "Gigbook",
   "library": "Library",
   "allSongs": "All songs",
-  "allSongsHint": "Every song you can open, from you and your bands.",
+  "allSongsHint": "Every song, from you and your bands.",
   "songs": "Songs",
   "noSongsHere": "No songs in {name} yet",
   "noSongsHereHint": "New songs are filed in {name}.",

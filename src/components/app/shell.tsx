@@ -68,7 +68,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   ]
   if (isBarePath(pathname)) return children
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-sidebar-border bg-sidebar px-4 py-5 lg:flex">
         <div className="px-1">
           <Logo />
@@ -101,7 +101,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <header className="sticky top-0 z-9000 flex items-center justify-between border-b bg-background/80 px-4 py-3 backdrop-blur-lg lg:hidden">
+      <header className="sticky top-0 z-9000 flex shrink-0 items-center justify-between border-b bg-background/80 px-4 py-3 backdrop-blur-lg lg:hidden">
         <Logo />
         <div className="flex items-center gap-2">
           <WorkspaceSwitcher compact />
@@ -109,8 +109,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <div className="stage-glow min-h-screen lg:pl-64">
-        <main className="mx-auto w-full min-w-0 max-w-6xl px-4 pt-6 pb-28 sm:px-8 lg:pt-10 lg:pb-16">
+      <div className="stage-glow flex flex-1 flex-col lg:pl-64">
+        <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-8 lg:pt-10 lg:pb-16">
           {children}
         </main>
       </div>
